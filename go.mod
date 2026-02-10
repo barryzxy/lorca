@@ -1,4 +1,4 @@
-module github.com/zserge/lorca
+module gitee.com/barryzxy/lorca
 
 go 1.16
 
