@@ -7,7 +7,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/zserge/lorca"
+	"gitee.com/barryzxy/lorca"
 )
 
 func main() {
