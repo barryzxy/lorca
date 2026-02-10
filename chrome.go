@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"io/ioutil"
 	"log"
 	"os/exec"
 	"regexp"
@@ -262,14 +261,20 @@ func (c *chrome) readLoop() {
 				SessionID string `json:"sessionId"`
 				Message   string `json:"message"`
 			}{}
-			json.Unmarshal(m.Params, &params)
+			if err := json.Unmarshal(m.Params, &params); err != nil {
+				log.Println("failed to unmarshal params:", err)
+				continue
+			}
 			if params.SessionID != c.session {
 				continue
 			}
 			res := targetMessage{}
-			json.Unmarshal([]byte(params.Message), &res)
+			if err := json.Unmarshal([]byte(params.Message), &res); err != nil {
+				log.Println("failed to unmarshal message:", err)
+				continue
+			}
 
-			if res.ID == 0 && res.Method == "Runtime.consoleAPICalled" || res.Method == "Runtime.exceptionThrown" {
+			if res.ID == 0 && (res.Method == "Runtime.consoleAPICalled" || res.Method == "Runtime.exceptionThrown") {
 				log.Println(params.Message)
 			} else if res.ID == 0 && res.Method == "Runtime.bindingCalled" {
 				payload := struct {
@@ -277,7 +282,10 @@ func (c *chrome) readLoop() {
 					Seq  int               `json:"seq"`
 					Args []json.RawMessage `json:"args"`
 				}{}
-				json.Unmarshal([]byte(res.Params.Payload), &payload)
+				if err := json.Unmarshal([]byte(res.Params.Payload), &payload); err != nil {
+					log.Println("failed to unmarshal binding payload:", err)
+					continue
+				}
 
 				c.Lock()
 				binding, ok := c.bindings[res.Params.Name]
@@ -327,14 +335,20 @@ func (c *chrome) readLoop() {
 				resc <- result{Value: res.Result.Result.Value}
 			} else {
 				res := targetMessageTemplate{}
-				json.Unmarshal([]byte(params.Message), &res)
-				resc <- result{Value: res.Result}
+				if err := json.Unmarshal([]byte(params.Message), &res); err != nil {
+					resc <- result{Err: fmt.Errorf("failed to unmarshal message template: %w", err)}
+				} else {
+					resc <- result{Value: res.Result}
+				}
 			}
 		} else if m.Method == "Target.targetDestroyed" {
 			params := struct {
 				TargetID string `json:"targetId"`
 			}{}
-			json.Unmarshal(m.Params, &params)
+			if err := json.Unmarshal(m.Params, &params); err != nil {
+				log.Println("failed to unmarshal targetDestroyed params:", err)
+				continue
+			}
 			if params.TargetID == c.target {
 				c.kill()
 				return
@@ -523,7 +537,7 @@ func readUntilMatch(r io.ReadCloser, re *regexp.Regexp) ([]string, error) {
 			r.Close()
 			return nil, err
 		} else if m := re.FindStringSubmatch(line); m != nil {
-			go io.Copy(ioutil.Discard, br)
+			go io.Copy(io.Discard, br)
 			return m, nil
 		}
 	}

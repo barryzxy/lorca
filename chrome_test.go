@@ -3,6 +3,7 @@ package lorca
 import (
 	"encoding/json"
 	"errors"
+	"os"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -10,7 +11,12 @@ import (
 )
 
 func TestChromeEval(t *testing.T) {
-	c, err := newChromeWithArgs(ChromeExecutable(), "--user-data-dir=/tmp", "--headless", "--remote-debugging-port=0")
+	tmpDir, err := os.MkdirTemp("", "lorca-test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(tmpDir)
+	c, err := newChromeWithArgs(ChromeExecutable(), "--user-data-dir="+tmpDir, "--headless", "--remote-debugging-port=0")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,7 +50,12 @@ func TestChromeEval(t *testing.T) {
 }
 
 func TestChromeLoad(t *testing.T) {
-	c, err := newChromeWithArgs(ChromeExecutable(), "--user-data-dir=/tmp", "--headless", "--remote-debugging-port=0")
+	tmpDir, err := os.MkdirTemp("", "lorca-test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(tmpDir)
+	c, err := newChromeWithArgs(ChromeExecutable(), "--user-data-dir="+tmpDir, "--headless", "--remote-debugging-port=0")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -70,7 +81,12 @@ func TestChromeLoad(t *testing.T) {
 }
 
 func TestChromeBind(t *testing.T) {
-	c, err := newChromeWithArgs(ChromeExecutable(), "--user-data-dir=/tmp", "--headless", "--remote-debugging-port=0")
+	tmpDir, err := os.MkdirTemp("", "lorca-test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(tmpDir)
+	c, err := newChromeWithArgs(ChromeExecutable(), "--user-data-dir="+tmpDir, "--headless", "--remote-debugging-port=0")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -107,7 +123,12 @@ func TestChromeBind(t *testing.T) {
 }
 
 func TestChromeAsync(t *testing.T) {
-	c, err := newChromeWithArgs(ChromeExecutable(), "--user-data-dir=/tmp", "--headless", "--remote-debugging-port=0")
+	tmpDir, err := os.MkdirTemp("", "lorca-test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(tmpDir)
+	c, err := newChromeWithArgs(ChromeExecutable(), "--user-data-dir="+tmpDir, "--headless", "--remote-debugging-port=0")
 	if err != nil {
 		t.Fatal(err)
 	}

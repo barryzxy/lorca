@@ -44,7 +44,7 @@ func main() {
 		t := time.NewTicker(100 * time.Millisecond)
 		for {
 			select {
-			case <-t.C: // Every 100ms increate number of ticks and update UI
+			case <-t.C: // Every 100ms increase number of ticks and update UI
 				ui.Eval(fmt.Sprintf(`document.querySelector('.timer').innerText = 0.1*%d`,
 					atomic.AddUint32(&ticks, 1)))
 			case <-togglec: // If paused - wait for another toggle event to unpause

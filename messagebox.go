@@ -1,4 +1,4 @@
-//+build !windows
+//go:build !windows
 
 package lorca
 
@@ -7,7 +7,6 @@ import (
 	"os/exec"
 	"runtime"
 	"strings"
-	"syscall"
 )
 
 func messageBox(title, text string) bool {
@@ -15,16 +14,20 @@ func messageBox(title, text string) bool {
 		err := exec.Command("zenity", "--question", "--title", title, "--text", text).Run()
 		if err != nil {
 			if exitError, ok := err.(*exec.ExitError); ok {
-				return exitError.Sys().(syscall.WaitStatus).ExitStatus() == 0
+				return exitError.ExitCode() == 0
 			}
 		}
 	} else if runtime.GOOS == "darwin" {
-		script := `set T to button returned of ` +
-			`(display dialog "%s" with title "%s" buttons {"No", "Yes"} default button "Yes")`
-		out, err := exec.Command("osascript", "-e", fmt.Sprintf(script, text, title)).Output()
+		// Escape backslashes and double quotes for AppleScript string literals
+		escapedText := strings.ReplaceAll(strings.ReplaceAll(text, `\`, `\\`), `"`, `\"`)
+		escapedTitle := strings.ReplaceAll(strings.ReplaceAll(title, `\`, `\\`), `"`, `\"`)
+		script := fmt.Sprintf(`set T to button returned of `+
+			`(display dialog "%s" with title "%s" buttons {"No", "Yes"} default button "Yes")`,
+			escapedText, escapedTitle)
+		out, err := exec.Command("osascript", "-e", script).Output()
 		if err != nil {
 			if exitError, ok := err.(*exec.ExitError); ok {
-				return exitError.Sys().(syscall.WaitStatus).ExitStatus() == 0
+				return exitError.ExitCode() == 0
 			}
 		}
 		return strings.TrimSpace(string(out)) == "Yes"

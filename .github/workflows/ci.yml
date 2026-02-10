@@ -5,15 +5,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v1
+      - uses: actions/checkout@v4
       - name: Install Chrome
         run: |
           sudo apt-get update
           sudo apt-get install -yqq google-chrome-stable
       - name: Install Go
-        uses: actions/setup-go@v2
+        uses: actions/setup-go@v5
         with:
-          go-version: '1.16'
+          go-version: '1.20'
       - name: Run tests
         run: go test -v -race ./...
       - name: Build examples
