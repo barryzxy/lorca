@@ -4,7 +4,7 @@ import (
 	"log"
 	"net/url"
 
-	"gitee.com/barryzxy/lorca"
+	"github.com/barryzxy/lorca"
 )
 
 func main() {

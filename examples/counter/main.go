@@ -11,7 +11,7 @@ import (
 	"runtime"
 	"sync"
 
-	"gitee.com/barryzxy/lorca"
+	"github.com/barryzxy/lorca"
 )
 
 //go:embed www
